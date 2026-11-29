@@ -50,3 +50,4 @@ model AgentHeartbeat {
   currentGameId Int?
   lastSeenAt    DateTime
 }
+
