@@ -51,20 +51,23 @@ export async function statsBuckets() {
 export async function gameDetail(id: number) {
   const game = await db.game.findUnique({ where: { id } });
   if (!game) return null;
+  // The row list is capped for display, but totals come from an aggregate over
+  // every session, so the headline matches the library grid.
   const sessions = await db.playSession.findMany({
     where: { gameId: id },
     orderBy: { startedAt: "desc" },
     take: 50,
   });
+  const all = await db.playSession.findMany({ where: { gameId: id } });
   const last = await db.snapshot.findFirst({ where: { gameId: id }, orderBy: { capturedAt: "desc" } });
-  const played = sessions.reduce((n, s) => n + s.minutes, 0);
+  const played = all.reduce((n, s) => n + s.minutes, 0);
 
   const weeks: { label: string; minutes: number }[] = [];
   for (let i = 11; i >= 0; i--) {
     const anchor = new Date(Date.now() - i * 7 * 86_400_000);
     const start = weekStart(anchor, tz());
     const end = new Date(start.getTime() + 7 * 86_400_000);
-    const minutes = sessions
+    const minutes = all
       .filter((s) => s.startedAt >= start && s.startedAt < end)
       .reduce((n, s) => n + s.minutes, 0);
     weeks.push({ label: start.toISOString().slice(5, 10), minutes });
@@ -74,7 +77,11 @@ export async function gameDetail(id: number) {
 }
 
 export async function heartbeat() {
-  return db.agentHeartbeat.findUnique({ where: { id: 1 } });
+  const hb = await db.agentHeartbeat.findUnique({ where: { id: 1 } });
+  if (!hb) return null;
+  if (!hb.currentGameId) return { ...hb, gameName: null };
+  const game = await db.game.findUnique({ where: { steamAppId: hb.currentGameId } });
+  return { ...hb, gameName: game?.name ?? `Steam app ${hb.currentGameId}` };
 }
 
 export async function openManualSession() {

@@ -63,12 +63,6 @@ async function nowPlayingAppId() {
   return gameid ? Number(gameid) : null;
 }
 
-async function playtimeFor(appId, all) {
-  // Reuse the import payload when we have it: one Steam call instead of two.
-  const hit = all.find((g) => g.appId === appId);
-  return hit ? hit.playtimeMinutes : null;
-}
-
 async function post(pathname, body) {
   const res = await fetch(`${PLAYLOG_URL}${pathname}`, {
     method: "POST",
@@ -79,11 +73,34 @@ async function post(pathname, body) {
   return res.json();
 }
 
+let lastSeenAppId = null;
+
 async function pollOnce() {
   const all = await ownedGames();
   const appId = await nowPlayingAppId();
-  const nowPlaying = appId ? { appId, totalMinutes: await playtimeFor(appId, all) } : null;
-  const body = { capturedAt: new Date().toISOString(), nowPlaying };
+
+  // A game bought while the agent runs is not in the server yet; sync would 404.
+  if (appId && !all.some((g) => g.appId === appId)) {
+    log("warn: unknown game", appId, "- re-importing");
+    await importLibrary(all);
+  }
+
+  // Steam lumps playtime in on exit, so the last total must be reported even
+  // though the game is no longer running.
+  const exiting = !appId && lastSeenAppId ? lastSeenAppId : null;
+  const nowPlaying = appId
+    ? { appId, totalMinutes: all.find((g) => g.appId === appId)?.playtimeMinutes ?? null }
+    : null;
+  if (nowPlaying && nowPlaying.totalMinutes === null) {
+    log("warn: no playtime for", appId, "- skipping this poll");
+    return { appId, busy: true };
+  }
+  const lastTotals = exiting
+    ? [{ appId: exiting, totalMinutes: all.find((g) => g.appId === exiting)?.playtimeMinutes ?? 0 }]
+    : undefined;
+
+  lastSeenAppId = appId;
+  const body = { capturedAt: new Date().toISOString(), nowPlaying, lastTotals };
 
   let status = "ok";
   try {
@@ -102,8 +119,8 @@ async function pollOnce() {
   return { appId, busy: Boolean(appId) };
 }
 
-async function importLibrary() {
-  const all = await ownedGames();
+async function importLibrary(owned) {
+  const all = owned ?? (await ownedGames());
   const playable = all.filter((g) => g.playtimeMinutes > 0);
   const out = await post("/api/import", { games: playable });
   log("import", `imported=${out.imported}`, `skipped=${out.skipped}`);

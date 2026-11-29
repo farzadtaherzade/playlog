@@ -25,7 +25,7 @@ export default async function Dashboard() {
         {manual ? (
           <p className="mt-2 text-2xl font-medium">{manual.game.name} <span className="text-sm text-neutral-500">manual</span></p>
         ) : hb?.currentGameId ? (
-          <p className="mt-2 text-2xl font-medium">Steam app {hb.currentGameId}</p>
+          <p className="mt-2 text-2xl font-medium">{hb.gameName}</p>
         ) : (
           <p className="mt-2 text-neutral-500">Nothing right now.</p>
         )}

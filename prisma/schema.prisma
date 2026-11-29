@@ -36,10 +36,11 @@ model PlaySession {
   id        Int       @id @default(autoincrement())
   gameId    Int
   game      Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  startedAt DateTime
-  endedAt   DateTime?
-  source    String
-  minutes   Int       @default(0)
+  startedAt      DateTime
+  endedAt        DateTime?
+  lastIncreasedAt DateTime?
+  source         String
+  minutes        Int       @default(0)
 
   @@index([gameId, startedAt(sort: Desc)])
   @@index([startedAt])
