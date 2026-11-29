@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "build:agent": "pkg agent/agent.js --targets node22-win-x64 --output dist/playlog-agent.exe"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,8 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@yao-pkg/pkg": "^6.26.1",
+    "dotenv": "^18.0.10",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
@@ -33,5 +36,14 @@
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "pkg": {
+    "targets": [
+      "node22-win-x64"
+    ],
+    "outputPath": "dist",
+    "assets": [
+      "agent/agent.js"
+    ]
   }
 }

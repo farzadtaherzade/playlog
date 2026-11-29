@@ -8,3 +8,4 @@ agent/agent.log
 agent/.env
 agent/agent.out.log
 agent/start-hidden.vbs
+dist

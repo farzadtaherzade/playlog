@@ -5,7 +5,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const LOG = path.join(__dirname, "agent.log");
+// Packaged as an .exe, __dirname is a read-only snapshot inside the binary;
+// logs belong next to the executable.
+const APP_DIR = process.pkg ? path.dirname(process.execPath) : __dirname;
+const LOG = path.join(APP_DIR, "agent.log");
 
 function log(...parts) {
   const line = `${new Date().toISOString()} ${parts.join(" ")}`;
@@ -13,6 +16,13 @@ function log(...parts) {
     fs.appendFileSync(LOG, line + "\n");
   } catch {}
   if (process.env.PLAYLOG_VERBOSE) console.log(line);
+}
+
+// A packaged exe does not inherit the shell's environment, so read .env first.
+if (!process.pkg || !process.env.STEAM_KEY) {
+  try {
+    require("dotenv").config({ path: path.join(APP_DIR, ".env") });
+  } catch {}
 }
 
 function env(name, fallback) {
