@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id              Int           @id @default(autoincrement())
+  name            String
+  steamAppId      Int?          @unique
+  headerImageUrl  String?
+  isManual        Boolean       @default(false)
+  baselineMinutes Int           @default(0)
+  createdAt       DateTime      @default(now())
+  snapshots       Snapshot[]
+  sessions        PlaySession[]
+
+  @@index([name])
+}
+
+model Snapshot {
+  id           Int      @id @default(autoincrement())
+  gameId       Int
+  game         Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  totalMinutes Int
+  capturedAt   DateTime
+
+  @@unique([gameId, capturedAt])
+  @@index([gameId, capturedAt(sort: Desc)])
+}
+
+model PlaySession {
+  id        Int       @id @default(autoincrement())
+  gameId    Int
+  game      Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  startedAt DateTime
+  endedAt   DateTime?
+  source    String
+  minutes   Int       @default(0)
+
+  @@index([gameId, startedAt(sort: Desc)])
+  @@index([startedAt])
+}
+
+model AgentHeartbeat {
+  id            Int      @id @default(1)
+  currentGameId Int?
+  lastSeenAt    DateTime
+}

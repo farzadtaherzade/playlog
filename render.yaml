@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: playlog
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npx prisma generate && npx prisma migrate deploy && npm run build
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: AUTH_PASSWORD
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: AGENT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: TZ
+        sync: false
