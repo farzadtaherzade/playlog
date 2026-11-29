@@ -20,6 +20,7 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
         {!game.isManual && lifetimeMinutes > 0 ? (
           <p className="text-sm text-neutral-500">{hours(lifetimeMinutes)} lifetime on Steam</p>
         ) : null}
+        {game.isManual ? <ManualToggle id={game.id} open={sessions.some((s) => s.endedAt === null)} /> : null}
       </header>
 
       <section>
@@ -63,5 +64,21 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
         )}
       </section>
     </main>
+  );
+}
+
+function ManualToggle({ id, open }: { id: number; open: boolean }) {
+  return (
+    <form action={`/api/manual/${id}/${open ? "stop" : "start"}?redirect=/games/${id}`} method="post" className="mt-4">
+      <button
+        className={
+          open
+            ? "rounded border border-neutral-600 px-4 py-2 text-sm"
+            : "rounded bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900"
+        }
+      >
+        {open ? "Stop playing" : "Start playing"}
+      </button>
+    </form>
   );
 }
