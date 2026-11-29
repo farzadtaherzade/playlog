@@ -4,3 +4,7 @@ node_modules
 .env.local
 .superpowers
 test-results
+agent/agent.log
+agent/.env
+agent/agent.out.log
+agent/start-hidden.vbs
