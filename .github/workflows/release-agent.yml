@@ -1,0 +1,37 @@
+name: Release agent
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - name: Build playlog-agent.exe
+        run: npx pkg agent/agent.js --targets node22-win-x64 --output dist/playlog-agent.exe
+
+      - name: Cheapest possible sanity check
+        run: test -s dist/playlog-agent.exe && file dist/playlog-agent.exe | grep -q "PE32+"
+
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/playlog-agent.exe
+            agent/.env.example
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

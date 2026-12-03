@@ -1,0 +1,11 @@
+node_modules
+.next
+.env
+.env.local
+.superpowers
+test-results
+agent/agent.log
+agent/.env
+agent/agent.out.log
+agent/start-hidden.vbs
+dist
